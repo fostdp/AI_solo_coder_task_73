@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment.title }} - 作业详情{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>📋 {{ assignment.title }}</h2>
+    </div>
+    
+    {% if assignment.description %}
+        <div class="submission-detail">
+            <h4>作业描述</h4>
+            <div class="submission-content">{{ assignment.description }}</div>
+        </div>
+    {% endif %}
+    
+    <div class="deadline-info {% if is_overdue %}overdue{% endif %}" style="margin-bottom: 20px;">
+        <span>⏰</span>
+        <span>截止时间：{{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</span>
+        {% if is_overdue %}
+            <span class="badge badge-danger">已截止</span>
+        {% else %}
+            <span class="badge badge-success">进行中</span>
+        {% endif %}
+    </div>
+    
+    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 20px;">
+        <div class="stat-card green" style="padding: 15px;">
+            <h3 style="font-size: 1.8rem;">{{ stats.submitted }}</h3>
+            <p>已提交</p>
+        </div>
+        <div class="stat-card orange" style="padding: 15px;">
+            <h3 style="font-size: 1.8rem;">{{ stats.unsubmitted }}</h3>
+            <p>未提交</p>
+        </div>
+        <div class="stat-card blue" style="padding: 15px;">
+            <h3 style="font-size: 1.8rem;">{{ stats.total }}</h3>
+            <p>总人数</p>
+        </div>
+    </div>
+    
+    <div class="btn-group" style="margin-bottom: 20px;">
+        <a href="{{ url_for('get_assignment_link', assignment_id=assignment.id) }}" class="btn btn-success btn-sm">获取分享链接</a>
+        <a href="{{ url_for('edit_assignment', assignment_id=assignment.id) }}" class="btn btn-secondary btn-sm">编辑作业</a>
+        <a href="{{ url_for('check_similarity', assignment_id=assignment.id) }}" class="btn btn-warning btn-sm">🔍 查重检测</a>
+        <a href="{{ url_for('download_all_submissions', assignment_id=assignment.id) }}" class="btn btn-info btn-sm">📦 批量下载</a>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary btn-sm">返回工作台</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>👥 学生提交情况</h2>
+    </div>
+    
+    {% if student_submissions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>学生</th>
+                        <th>提交状态</th>
+                        <th>批改状态</th>
+                        <th>分数</th>
+                        <th>提交时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in student_submissions %}
+                        <tr>
+                            <td><strong>{{ item.student.username }}</strong></td>
+                            <td>
+                                {% if item.submitted %}
+                                    <span class="badge badge-success">已提交</span>
+                                {% else %}
+                                    <span class="badge badge-danger">未提交</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.submitted %}
+                                    {% if item.graded %}
+                                        <span class="badge badge-success">已批改</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">待批改</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-secondary">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.submission and item.submission.score is not none %}
+                                    <strong style="font-size: 1.1rem; color: #28a745;">
+                                        {{ item.submission.score }}
+                                    </strong>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.submission %}
+                                    {{ item.submission.submitted_at.strftime('%m-%d %H:%M') }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.submission %}
+                                    <a href="{{ url_for('grade_submission', submission_id=item.submission.id) }}" 
+                                       class="btn btn-primary btn-sm">
+                                        {% if item.graded %}查看批改{% else %}批改{% endif %}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">未提交</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-data">
+            <p>还没有学生注册</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

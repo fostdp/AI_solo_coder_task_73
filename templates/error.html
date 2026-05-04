@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}错误 - 作业提交系统{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 60px 20px;">
+    <h1 style="font-size: 4rem; margin-bottom: 20px; color: #dc3545;">😕</h1>
+    <h2 style="margin-bottom: 15px;">出错了</h2>
+    <p style="color: #666; margin-bottom: 30px; font-size: 1.1rem;">{{ error }}</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">返回首页</a>
+</div>
+{% endblock %}

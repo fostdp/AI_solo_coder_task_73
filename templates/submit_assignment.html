@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment.title }} - 提交作业{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>📝 {{ assignment.title }}</h2>
+    </div>
+    
+    {% if assignment.description %}
+        <div class="submission-detail">
+            <h4>作业描述</h4>
+            <div class="submission-content">{{ assignment.description }}</div>
+        </div>
+    {% endif %}
+    
+    <div class="deadline-info {% if is_overdue %}overdue{% endif %}" style="margin-bottom: 20px;">
+        <span>⏰</span>
+        <span>截止时间：{{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</span>
+        {% if is_overdue %}
+            <span class="badge badge-danger">已截止</span>
+        {% else %}
+            <span class="badge badge-success">进行中</span>
+        {% endif %}
+    </div>
+    
+    {% if is_overdue %}
+        <div class="alert alert-danger">
+            <strong>⚠️ 作业已截止</strong>，无法提交或修改。
+        </div>
+        
+        {% if existing_submission %}
+            {% if existing_submission.content or existing_submission.file_path %}
+                <div class="submission-detail">
+                    <h4>📋 您已提交的内容（截止后无法修改）</h4>
+                    {% if existing_submission.content %}
+                        <div class="submission-content" style="margin-bottom: 15px;">
+                            <strong>文字内容：</strong><br>
+                            {{ existing_submission.content }}
+                        </div>
+                    {% endif %}
+                    {% if existing_submission.file_path %}
+                        <p>
+                            <strong>附件：</strong>
+                            <a href="{{ url_for('download_file', filename=existing_submission.file_path.split('\\')[-1] if '\\' in existing_submission.file_path else existing_submission.file_path.split('/')[-1]) }}" 
+                               class="btn btn-secondary btn-sm" style="margin-left: 10px;">
+                                📥 下载 {{ existing_submission.file_name }}
+                            </a>
+                        </p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+    {% else %}
+        {% if existing_submission %}
+            <div class="alert alert-info">
+                <strong>ℹ️ 您已提交过作业</strong>，再次提交将覆盖之前的内容。
+                {% if existing_submission.graded %}
+                    <br><strong style="color: #dc3545;">注意：此作业已被批改，重新提交后成绩将被重置。</strong>
+                {% endif %}
+            </div>
+            
+            {% if existing_submission.content or existing_submission.file_path %}
+                <div class="submission-detail">
+                    <h4>📋 已提交的内容</h4>
+                    {% if existing_submission.content %}
+                        <div class="submission-content" style="margin-bottom: 15px;">
+                            <strong>文字内容：</strong><br>
+                            {{ existing_submission.content }}
+                        </div>
+                    {% endif %}
+                    {% if existing_submission.file_path %}
+                        <p>
+                            <strong>附件：</strong>
+                            <a href="{{ url_for('download_file', filename=existing_submission.file_path.split('\\')[-1] if '\\' in existing_submission.file_path else existing_submission.file_path.split('/')[-1]) }}" 
+                               class="btn btn-secondary btn-sm" style="margin-left: 10px;">
+                                📥 下载 {{ existing_submission.file_name }}
+                            </a>
+                        </p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+        
+        <form method="POST" enctype="multipart/form-data" id="submitForm">
+            <div class="form-group">
+                <label for="content">作业内容（直接粘贴文字）</label>
+                <textarea class="form-control" id="content" name="content" 
+                          placeholder="在这里粘贴或输入您的作业内容...">{{ existing_submission.content if existing_submission else '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>或上传文件</label>
+                <div class="file-input-wrapper">
+                    <label class="file-label">
+                        <span>📎 点击选择文件 或 拖拽文件到此处</span>
+                        <br>
+                        <small class="text-muted">支持格式：TXT、PDF、DOC、DOCX、JPG、JPEG、PNG、ZIP、RAR（最大50MB）</small>
+                        <input type="file" name="file" id="file" 
+                               accept=".txt,.pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.rar">
+                    </label>
+                </div>
+                <small id="fileName" class="text-muted" style="display: none;"></small>
+                <small class="text-muted" style="margin-top: 5px; display: block;">
+                    💡 提示：文件选择器已按支持格式过滤，只显示可上传的文件类型
+                </small>
+            </div>
+            
+            <div class="alert alert-info">
+                <strong>💡 提示：</strong>可以只填写文字内容，或只上传文件，也可以两者都提交。
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">
+                    {% if existing_submission %}重新提交{% else %}提交作业{% endif %}
+                </button>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">取消</a>
+                {% endif %}
+            </div>
+        </form>
+    {% endif %}
+</div>
+
+<script>
+    document.getElementById('file').addEventListener('change', function(e) {
+        var fileName = document.getElementById('fileName');
+        if (e.target.files.length > 0) {
+            fileName.textContent = '已选择：' + e.target.files[0].name;
+            fileName.style.display = 'block';
+        } else {
+            fileName.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

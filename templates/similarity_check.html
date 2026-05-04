@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}作业查重 - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>🔍 作业查重检测</h2>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <h3>{{ assignment.title }}</h3>
+        <p class="text-muted">
+            检测范围：<strong>{{ submission_count }}</strong> 份提交（仅检测文字内容，至少10个字符以上）
+        </p>
+    </div>
+    
+    <div class="card" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa;">
+        <form method="GET" action="{{ url_for('check_similarity', assignment_id=assignment.id) }}">
+            <div class="form-group" style="margin-bottom: 0; display: flex; align-items: center; gap: 15px;">
+                <label style="margin-bottom: 0; white-space: nowrap;">相似度阈值：</label>
+                <input type="number" name="threshold" min="10" max="100" step="5" 
+                       value="{{ threshold }}" style="width: 100px;" class="form-control">
+                <span class="text-muted">%</span>
+                <button type="submit" class="btn btn-primary btn-sm">重新检测</button>
+                <a href="{{ url_for('view_assignment', assignment_id=assignment.id) }}" class="btn btn-secondary btn-sm">返回</a>
+            </div>
+        </form>
+        <small class="text-muted" style="margin-top: 10px; display: block;">
+            阈值说明：相似度 >= {{ threshold }}% 的提交对会被标记为可能雷同。建议使用 60% 作为初步筛选阈值。
+        </small>
+    </div>
+    
+    {% if plagiarism_results %}
+        <div class="alert alert-warning">
+            <strong>⚠️ 发现 {{ plagiarism_results|length }} 组可能雷同的作业</strong>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>学生A</th>
+                        <th>学生B</th>
+                        <th>整体相似度</th>
+                        <th>序列匹配</th>
+                        <th>特征匹配</th>
+                        <th>风险等级</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in plagiarism_results %}
+                        <tr>
+                            <td><strong>{{ result.student1 }}</strong></td>
+                            <td><strong>{{ result.student2 }}</strong></td>
+                            <td>
+                                <span style="font-weight: 700; color: {% if result.similarity >= 80 %}#dc3545{% elif result.similarity >= 60 %}#ffc107{% else %}#28a745{% endif %};">
+                                    {{ result.similarity }}%
+                                </span>
+                            </td>
+                            <td>{{ result.seq_similarity }}%</td>
+                            <td>{{ result.shingle_similarity }}%</td>
+                            <td>
+                                {% if result.level == 'high' %}
+                                    <span class="badge badge-danger">高风险</span>
+                                {% else %}
+                                    <span class="badge badge-warning">中风险</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{{ url_for('grade_submission', submission_id=result.submission1_id) }}" 
+                                       class="btn btn-primary btn-sm" style="padding: 4px 8px; font-size: 0.85rem;">
+                                        看A
+                                    </a>
+                                    <a href="{{ url_for('grade_submission', submission_id=result.submission2_id) }}" 
+                                       class="btn btn-primary btn-sm" style="padding: 4px 8px; font-size: 0.85rem;">
+                                        看B
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="card" style="margin-top: 20px; padding: 15px; background: #fff3cd; border-color: #ffeeba;">
+            <h5>📊 检测算法说明</h5>
+            <ul style="margin-bottom: 0; padding-left: 20px;">
+                <li><strong>序列匹配</strong>：基于 difflib.SequenceMatcher，检测整体文本结构相似度</li>
+                <li><strong>特征匹配</strong>：基于 Shingles（5-gram）+ Jaccard 相似度，检测局部内容雷同</li>
+                <li><strong>整体相似度</strong>：两者的平均值</li>
+            </ul>
+            <p class="text-muted" style="margin-top: 10px; margin-bottom: 0;">
+                ⚠️ 注意：此检测仅供参考，高相似度可能是因为：引用相同资料、同班同学讨论、确实抄袭。请人工核查原文再做判断。
+            </p>
+        </div>
+    {% else %}
+        <div class="no-data">
+            <p>✅ 未发现明显雷同的作业</p>
+            <p style="margin-top: 10px; font-size: 0.95rem;">
+                所有提交的文字内容相似度均低于 {{ threshold }}%
+            </p>
+        </div>
+    {% endif %}
+    
+    <div class="btn-group" style="margin-top: 20px;">
+        <a href="{{ url_for('view_assignment', assignment_id=assignment.id) }}" class="btn btn-secondary">返回作业详情</a>
+    </div>
+</div>
+{% endblock %}

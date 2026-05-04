@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}学生工作台 - 作业提交系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>👨‍🎓 学生工作台</h2>
+    </div>
+    <p class="text-muted">以下是所有作业的提交情况</p>
+</div>
+
+{% if assignments %}
+    {% for item in assignments %}
+        {% set assignment = item.assignment %}
+        <div class="card assignment-card {% if item.is_overdue and not item.submitted %}overdue{% endif %}">
+            <h3 style="margin-bottom: 10px;">{{ assignment.title }}</h3>
+            {% if assignment.description %}
+                <p style="color: #666; margin-bottom: 15px;">{{ assignment.description }}</p>
+            {% endif %}
+            
+            <div class="deadline-info {% if item.is_overdue %}overdue{% endif %}" style="margin-bottom: 15px;">
+                <span>⏰</span>
+                <span>截止时间：{{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</span>
+                {% if item.is_overdue %}
+                    <span class="badge badge-danger">已截止</span>
+                {% else %}
+                    <span class="badge badge-success">进行中</span>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <span style="margin-right: 20px;">
+                    <strong>提交状态：</strong>
+                    {% if item.submitted %}
+                        <span class="badge badge-success">已提交</span>
+                    {% else %}
+                        <span class="badge badge-danger">未提交</span>
+                    {% endif %}
+                </span>
+                <span>
+                    <strong>批改状态：</strong>
+                    {% if item.submitted %}
+                        {% if item.graded %}
+                            <span class="badge badge-success">已批改</span>
+                        {% else %}
+                            <span class="badge badge-warning">待批改</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge badge-secondary">-</span>
+                    {% endif %}
+                </span>
+            </div>
+            
+            {% if item.graded and item.submission.score is not none %}
+                <div style="margin-bottom: 15px; padding: 15px; background: #d4edda; border-radius: 8px;">
+                    <span style="font-size: 1.2rem; font-weight: 700; color: #155724;">
+                        📊 得分：{{ item.submission.score }} / 100
+                    </span>
+                </div>
+            {% endif %}
+            
+            <div class="btn-group">
+                {% if not item.submitted %}
+                    {% if not item.is_overdue %}
+                        <a href="{{ url_for('submit_assignment', token=assignment.share_token) }}" class="btn btn-primary btn-sm">提交作业</a>
+                    {% else %}
+                        <span class="badge badge-danger">已截止，无法提交</span>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('view_my_submission', submission_id=item.submission.id) }}" class="btn btn-primary btn-sm">查看提交</a>
+                    {% if not item.is_overdue %}
+                        <a href="{{ url_for('submit_assignment', token=assignment.share_token) }}" class="btn btn-success btn-sm">重新提交</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="no-data">
+            <p>📭 还没有作业</p>
+            <p style="margin-top: 10px; font-size: 0.95rem;">等待老师发布作业，或点击老师分享的链接提交作业</p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

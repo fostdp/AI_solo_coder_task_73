@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}分享链接 - 作业提交系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>🔗 作业分享链接</h2>
+    </div>
+    
+    <h3 style="margin-bottom: 20px;">{{ assignment.title }}</h3>
+    
+    <div class="link-box">
+        <p style="margin-bottom: 10px; font-weight: 600;">学生提交链接：</p>
+        <input type="text" id="shareLink" value="{{ share_link }}" readonly>
+        <button onclick="copyToClipboard('{{ share_link }}')" class="btn btn-primary copy-btn">
+            📋 复制链接
+        </button>
+    </div>
+    
+    <div class="alert alert-info">
+        <strong>💡 提示：</strong>将此链接发送到班级群，学生点击后可直接提交作业。学生需要先登录账号才能提交。
+    </div>
+    
+    <div class="btn-group">
+        <a href="{{ url_for('view_assignment', assignment_id=assignment.id) }}" class="btn btn-secondary">查看作业详情</a>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">返回工作台</a>
+    </div>
+</div>
+{% endblock %}

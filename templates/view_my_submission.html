@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}我的提交 - 作业提交系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>📋 我的提交详情</h2>
+    </div>
+    
+    <div class="submission-detail">
+        <h4>基本信息</h4>
+        <p><strong>作业：</strong>{{ assignment.title }}</p>
+        <p><strong>老师：</strong>{{ teacher.username }}</p>
+        <p><strong>提交时间：</strong>{{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
+    
+    {% if submission.content %}
+        <div class="submission-detail">
+            <h4>📝 提交的内容</h4>
+            <div class="submission-content">{{ submission.content }}</div>
+        </div>
+    {% endif %}
+    
+    {% if submission.file_path %}
+        <div class="submission-detail">
+            <h4>📎 附件</h4>
+            <p>
+                <a href="{{ url_for('download_file', filename=submission.file_path.split('\\')[-1] if '\\' in submission.file_path else submission.file_path.split('/')[-1]) }}" 
+                   class="btn btn-secondary btn-sm">
+                    📥 下载 {{ submission.file_name }}
+                </a>
+            </p>
+        </div>
+    {% endif %}
+    
+    {% if submission.graded %}
+        <div class="grade-section">
+            <h4>📊 批改结果</h4>
+            {% if submission.score is not none %}
+                <div class="grade-display">
+                    <span class="score">{{ submission.score }}</span>
+                    <span class="max-score">/ 100</span>
+                </div>
+            {% else %}
+                <div style="margin-bottom: 15px; padding: 10px; background: #fff3cd; border-radius: 6px;">
+                    <strong>分数：</strong><span class="text-muted">未打分</span>
+                </div>
+            {% endif %}
+            {% if submission.feedback %}
+                <h5 style="margin-bottom: 10px;">💬 老师评语：</h5>
+                <div class="submission-content">{{ submission.feedback }}</div>
+            {% else %}
+                <div style="margin-bottom: 10px;">
+                    <strong>评语：</strong><span class="text-muted">暂无评语</span>
+                </div>
+            {% endif %}
+            <p style="margin-top: 15px; color: #666; font-size: 0.9rem;">
+                批改时间：{{ submission.graded_at.strftime('%Y-%m-%d %H:%M') if submission.graded_at else '-' }}
+            </p>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <strong>⏳ 老师尚未批改</strong>，请耐心等待。
+        </div>
+    {% endif %}
+    
+    <div class="btn-group" style="margin-top: 20px;">
+        {% if not (datetime.utcnow() > assignment.deadline) %}
+            <a href="{{ url_for('submit_assignment', token=assignment.share_token) }}" class="btn btn-success">重新提交</a>
+        {% endif %}
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">返回工作台</a>
+    </div>
+</div>
+{% endblock %}

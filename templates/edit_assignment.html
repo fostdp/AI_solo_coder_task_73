@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}编辑作业 - 作业提交系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>✏️ 编辑作业</h2>
+    </div>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="title">作业标题 *</label>
+            <input type="text" class="form-control" id="title" name="title" 
+                   value="{{ assignment.title }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">作业描述</label>
+            <textarea class="form-control" id="description" name="description">{{ assignment.description or '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="deadline">截止时间 *</label>
+            <input type="datetime-local" class="form-control" id="deadline" name="deadline" 
+                   value="{{ assignment.deadline.strftime('%Y-%m-%dT%H:%M') }}" required>
+            <small class="text-muted">格式：YYYY-MM-DD HH:MM</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="weight">作业权重（用于计算学期总评，默认：1.0）</label>
+            <input type="number" class="form-control" id="weight" name="weight" 
+                   min="0.1" step="0.1" value="{{ assignment.weight or 1.0 }}">
+            <small class="text-muted">
+                权重越高，该作业在总评中占比越大。例如：平时作业权重1.0，期末考试权重3.0
+            </small>
+        </div>
+        
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">保存修改</button>
+            <a href="{{ url_for('view_assignment', assignment_id=assignment.id) }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

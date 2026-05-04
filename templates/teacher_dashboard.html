@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}教师工作台 - 作业提交系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>👨‍🏫 教师工作台</h2>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('create_assignment') }}" class="btn btn-primary">➕ 创建新作业</a>
+    </div>
+</div>
+
+{% if assignments %}
+    {% for item in assignments %}
+        {% set assignment = item.assignment %}
+        {% set stats = item.stats %}
+        <div class="card assignment-card {% if item.is_overdue %}overdue{% endif %}">
+            <h3 style="margin-bottom: 10px;">{{ assignment.title }}</h3>
+            {% if assignment.description %}
+                <p style="color: #666; margin-bottom: 15px;">{{ assignment.description }}</p>
+            {% endif %}
+            
+            <div class="deadline-info {% if item.is_overdue %}overdue{% endif %}" style="margin-bottom: 15px;">
+                <span>⏰</span>
+                <span>截止时间：{{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</span>
+                {% if item.is_overdue %}
+                    <span class="badge badge-danger">已截止</span>
+                {% else %}
+                    <span class="badge badge-success">进行中</span>
+                {% endif %}
+            </div>
+            
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 20px;">
+                <div class="stat-card green" style="padding: 15px;">
+                    <h3 style="font-size: 1.8rem;">{{ stats.submitted }}</h3>
+                    <p>已提交</p>
+                </div>
+                <div class="stat-card orange" style="padding: 15px;">
+                    <h3 style="font-size: 1.8rem;">{{ stats.unsubmitted }}</h3>
+                    <p>未提交</p>
+                </div>
+                <div class="stat-card blue" style="padding: 15px;">
+                    <h3 style="font-size: 1.8rem;">{{ stats.total }}</h3>
+                    <p>总人数</p>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <a href="{{ url_for('view_assignment', assignment_id=assignment.id) }}" class="btn btn-primary btn-sm">查看详情</a>
+                <a href="{{ url_for('get_assignment_link', assignment_id=assignment.id) }}" class="btn btn-success btn-sm">获取分享链接</a>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="no-data">
+            <p>📭 还没有创建任何作业</p>
+            <p style="margin-top: 10px; font-size: 0.95rem;">点击上方按钮创建第一个作业吧！</p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

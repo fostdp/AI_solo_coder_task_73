@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}我的总评 - 作业提交系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>📊 我的学期总评</h2>
+    </div>
+    
+    {% if teacher_grades %}
+        {% for teacher_data in teacher_grades %}
+            <div class="card" style="margin-bottom: 20px; background: #f8f9fa;">
+                <h4 style="margin-bottom: 15px;">👨‍🏫 {{ teacher_data.teacher.username }} 老师的课程</h4>
+                
+                <div style="margin-bottom: 20px; padding: 20px; background: white; border-radius: 8px;">
+                    <h5 style="margin-bottom: 10px;">学期总评</h5>
+                    {% if teacher_data.final_grade is not none %}
+                        <div class="grade-display" style="margin-bottom: 10px;">
+                            <span class="score" style="color: {% if teacher_data.final_grade >= 90 %}#28a745{% elif teacher_data.final_grade >= 80 %}#17a2b8{% elif teacher_data.final_grade >= 60 %}#ffc107{% else %}#dc3545{% endif %};">
+                                {{ teacher_data.final_grade }}
+                            </span>
+                            <span class="max-score">/ 100</span>
+                        </div>
+                    {% else %}
+                        <div style="padding: 15px; background: #fff3cd; border-radius: 6px;">
+                            <strong>⚠️ 暂无总评成绩</strong>
+                            <p class="text-muted" style="margin-top: 5px; margin-bottom: 0;">
+                                已批改 {{ teacher_data.graded_count }} / {{ teacher_data.assignment_scores|length }} 份作业
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <h5 style="margin-bottom: 15px;">📋 各科成绩明细</h5>
+                <div class="table-container">
+                    <table style="background: white;">
+                        <thead>
+                            <tr>
+                                <th>作业</th>
+                                <th>分数</th>
+                                <th>权重</th>
+                                <th>加权分</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for score in teacher_data.assignment_scores %}
+                                <tr>
+                                    <td><strong>{{ score.assignment_title }}</strong></td>
+                                    <td>
+                                        {% if score.score is not none %}
+                                            <span style="font-weight: 600; 
+                                                         color: {% if score.score >= 90 %}#28a745{% elif score.score >= 80 %}#17a2b8{% elif score.score >= 60 %}#ffc107{% else %}#dc3545{% endif %};">
+                                                {{ score.score }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ score.weight }}</td>
+                                    <td>
+                                        {% if score.weighted_score is not none %}
+                                            {{ score.weighted_score }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if score.score is not none %}
+                                            <span class="badge badge-success">已批改</span>
+                                        {% else %}
+                                            <span class="badge badge-warning">待批改</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 15px; padding: 10px; background: #e9ecef; border-radius: 6px;">
+                    <small class="text-muted">
+                        <strong>计算公式：</strong>总评 = Σ(作业分数 × 作业权重) ÷ 总权重
+                        <br>
+                        当前总权重：{{ teacher_data.total_weight }}
+                    </small>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-data">
+            <p>📊 还没有成绩数据</p>
+            <p style="margin-top: 10px; font-size: 0.95rem;">
+                提交作业并被老师批改后，这里会显示你的成绩和总评
+            </p>
+        </div>
+    {% endif %}
+    
+    <div class="btn-group">
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">返回工作台</a>
+    </div>
+</div>
+{% endblock %}
